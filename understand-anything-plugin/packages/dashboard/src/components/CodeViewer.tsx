@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Highlight, themes } from "prism-react-renderer";
 import { useDashboardStore } from "../store";
 import { useI18n } from "../contexts/I18nContext";
+import MarkdownPreview from "./MarkdownPreview";
 
 interface CodeViewerProps {
   accessToken: string;
@@ -67,6 +68,8 @@ export default function CodeViewer({
   const viewMode = useDashboardStore((s) => s.viewMode);
   const codeViewerNodeId = useDashboardStore((s) => s.codeViewerNodeId);
   const closeCodeViewer = useDashboardStore((s) => s.closeCodeViewer);
+  const openCodeViewer = useDashboardStore((s) => s.openCodeViewer);
+  const navigateToNode = useDashboardStore((s) => s.navigateToNode);
   const activeGraph = viewMode === "domain" && domainGraph ? domainGraph : graph;
   // Files tab always builds its tree from the structural graph, so a node ID opened from
   // there may not exist in the active (domain) graph — fall back to the structural graph.
@@ -79,6 +82,11 @@ export default function CodeViewer({
     source: null,
     error: null,
   });
+  const [mode, setMode] = useState<"preview" | "raw">("preview");
+
+  useEffect(() => {
+    setMode("preview");
+  }, [node?.id]);
   const { t } = useI18n();
 
   useEffect(() => {
@@ -134,6 +142,7 @@ export default function CodeViewer({
 
   const source = state.source;
   const language = source?.language ?? fallbackLanguage(node.filePath);
+  const isMarkdown = language === "markdown";
   const lineInfo = highlightedRange
     ? `${t.codeViewer.lines} ${highlightedRange.start}-${highlightedRange.end}`
     : t.codeViewer.fullFile;
@@ -156,6 +165,24 @@ export default function CodeViewer({
               {language}
             </span>
             <span className="text-[10px] text-text-muted">{lineInfo}</span>
+            {isMarkdown && source && (
+              <span className="ml-2 inline-flex rounded border border-border-subtle overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setMode("preview")}
+                  className={`px-2 py-0.5 text-[10px] ${mode === "preview" ? "bg-accent/20 text-text-primary" : "text-text-muted hover:text-text-primary"}`}
+                >
+                  Preview
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMode("raw")}
+                  className={`px-2 py-0.5 text-[10px] border-l border-border-subtle ${mode === "raw" ? "bg-accent/20 text-text-primary" : "text-text-muted hover:text-text-primary"}`}
+                >
+                  Raw
+                </button>
+              </span>
+            )}
           </div>
           <div className="text-sm font-heading text-text-primary truncate" title={node.name}>
             {node.name}
@@ -208,7 +235,21 @@ export default function CodeViewer({
           </div>
         )}
 
-        {source && (
+        {source && isMarkdown && mode === "preview" && (
+          <MarkdownPreview
+            content={source.content}
+            nodes={activeGraph?.nodes ?? graph?.nodes ?? []}
+            onWikilink={(id) => {
+              // navigateToNode closes the code viewer (clears codeViewerNodeId)
+              // when the target sits in a layer, so reopen it AFTER navigating
+              // to land the preview on the target node.
+              navigateToNode(id);
+              openCodeViewer(id);
+            }}
+          />
+        )}
+
+        {source && !(isMarkdown && mode === "preview") && (
           <>
             <div className="px-4 py-2 border-b border-border-subtle bg-surface text-[11px] text-text-muted flex items-center justify-between">
               <span>{source.lineCount} {t.codeViewer.linesLabel}</span>

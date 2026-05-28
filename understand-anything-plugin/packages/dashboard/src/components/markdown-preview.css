@@ -1,0 +1,48 @@
+.markdown-preview h1,
+.markdown-preview h2,
+.markdown-preview h3,
+.markdown-preview h4 {
+  color: var(--color-text-primary);
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 1.2em 0 0.5em;
+}
+.markdown-preview h1 { font-size: 1.5em; }
+.markdown-preview h2 { font-size: 1.25em; border-bottom: 1px solid var(--color-border-subtle); padding-bottom: 0.2em; }
+.markdown-preview h3 { font-size: 1.1em; }
+.markdown-preview h1:first-child,
+.markdown-preview h2:first-child { margin-top: 0; }
+.markdown-preview p { margin: 0.6em 0; }
+.markdown-preview ul,
+.markdown-preview ol { margin: 0.6em 0; padding-left: 1.4em; }
+.markdown-preview ul { list-style: disc; }
+.markdown-preview ol { list-style: decimal; }
+.markdown-preview li { margin: 0.2em 0; }
+.markdown-preview a,
+.markdown-preview button { color: var(--color-accent); }
+.markdown-preview code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+  background: var(--color-elevated);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+.markdown-preview pre {
+  background: var(--color-elevated);
+  padding: 0.8em 1em;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.8em 0;
+}
+.markdown-preview pre code { background: transparent; padding: 0; }
+.markdown-preview blockquote {
+  border-left: 3px solid var(--color-border-subtle);
+  padding-left: 1em;
+  color: var(--color-text-muted);
+  margin: 0.8em 0;
+}
+.markdown-preview table { border-collapse: collapse; margin: 0.8em 0; }
+.markdown-preview th,
+.markdown-preview td { border: 1px solid var(--color-border-subtle); padding: 0.35em 0.6em; text-align: left; }
+.markdown-preview th { background: var(--color-elevated); }
+.markdown-preview hr { border: 0; border-top: 1px solid var(--color-border-subtle); margin: 1.2em 0; }
